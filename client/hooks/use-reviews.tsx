@@ -103,20 +103,20 @@ export function ReviewsProvider({ children }: { children: ReactNode }) {
 
     // Set up real-time subscription
     const channel = supabase
-      .channel('customer_reviews_changes')
+      .channel("customer_reviews_changes")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'customer_reviews'
+          event: "*",
+          schema: "public",
+          table: "customer_reviews",
         },
         (payload) => {
-          console.log('Customer reviews updated:', payload);
+          console.log("Customer reviews updated:", payload);
           if (payload.new && payload.new.content) {
             setReviewsData({ ...defaultReviewsData, ...payload.new.content });
           }
-        }
+        },
       )
       .subscribe();
 

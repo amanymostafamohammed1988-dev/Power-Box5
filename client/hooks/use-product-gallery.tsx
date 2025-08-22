@@ -95,20 +95,23 @@ export function ProductGalleryProvider({ children }: { children: ReactNode }) {
 
     // Set up real-time subscription
     const channel = supabase
-      .channel('product_gallery_changes')
+      .channel("product_gallery_changes")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'product_gallery'
+          event: "*",
+          schema: "public",
+          table: "product_gallery",
         },
         (payload) => {
-          console.log('Product gallery updated:', payload);
+          console.log("Product gallery updated:", payload);
           if (payload.new && payload.new.content) {
-            setProductGalleryData({ ...defaultProductGalleryData, ...payload.new.content });
+            setProductGalleryData({
+              ...defaultProductGalleryData,
+              ...payload.new.content,
+            });
           }
-        }
+        },
       )
       .subscribe();
 

@@ -86,20 +86,20 @@ export function HeroProvider({ children }: { children: ReactNode }) {
 
     // Set up real-time subscription
     const channel = supabase
-      .channel('hero_section_changes')
+      .channel("hero_section_changes")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'hero_section'
+          event: "*",
+          schema: "public",
+          table: "hero_section",
         },
         (payload) => {
-          console.log('Hero section updated:', payload);
+          console.log("Hero section updated:", payload);
           if (payload.new && payload.new.content) {
             setHeroData({ ...defaultHeroData, ...payload.new.content });
           }
-        }
+        },
       )
       .subscribe();
 

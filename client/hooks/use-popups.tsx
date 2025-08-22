@@ -184,38 +184,44 @@ export function PopupProvider({ children }: { children: ReactNode }) {
 
     // Set up real-time subscriptions for both popup tables
     const productChannel = supabase
-      .channel('product_popup_changes')
+      .channel("product_popup_changes")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'product_popup'
+          event: "*",
+          schema: "public",
+          table: "product_popup",
         },
         (payload) => {
-          console.log('Product popup updated:', payload);
+          console.log("Product popup updated:", payload);
           if (payload.new && payload.new.content) {
-            setProductPopupData({ ...defaultProductPopupData, ...payload.new.content });
+            setProductPopupData({
+              ...defaultProductPopupData,
+              ...payload.new.content,
+            });
           }
-        }
+        },
       )
       .subscribe();
 
     const exitIntentChannel = supabase
-      .channel('exit_intent_popup_changes')
+      .channel("exit_intent_popup_changes")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'exit_intent_popup'
+          event: "*",
+          schema: "public",
+          table: "exit_intent_popup",
         },
         (payload) => {
-          console.log('Exit intent popup updated:', payload);
+          console.log("Exit intent popup updated:", payload);
           if (payload.new && payload.new.content) {
-            setExitIntentPopupData({ ...defaultExitIntentPopupData, ...payload.new.content });
+            setExitIntentPopupData({
+              ...defaultExitIntentPopupData,
+              ...payload.new.content,
+            });
           }
-        }
+        },
       )
       .subscribe();
 

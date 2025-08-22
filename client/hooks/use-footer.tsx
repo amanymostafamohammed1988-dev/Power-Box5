@@ -98,20 +98,20 @@ export function FooterProvider({ children }: { children: ReactNode }) {
 
     // Set up real-time subscription
     const channel = supabase
-      .channel('footer_changes')
+      .channel("footer_changes")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'footer'
+          event: "*",
+          schema: "public",
+          table: "footer",
         },
         (payload) => {
-          console.log('Footer updated:', payload);
+          console.log("Footer updated:", payload);
           if (payload.new && payload.new.content) {
             setFooterData({ ...defaultFooterData, ...payload.new.content });
           }
-        }
+        },
       )
       .subscribe();
 

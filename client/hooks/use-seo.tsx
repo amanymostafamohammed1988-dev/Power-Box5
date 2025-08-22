@@ -83,20 +83,20 @@ export function SEOProvider({ children }: { children: ReactNode }) {
 
     // Set up real-time subscription
     const channel = supabase
-      .channel('seo_settings_changes')
+      .channel("seo_settings_changes")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'seo_settings'
+          event: "*",
+          schema: "public",
+          table: "seo_settings",
         },
         (payload) => {
-          console.log('SEO settings updated:', payload);
+          console.log("SEO settings updated:", payload);
           if (payload.new && payload.new.content) {
             setSeoData({ ...defaultSEOData, ...payload.new.content });
           }
-        }
+        },
       )
       .subscribe();
 

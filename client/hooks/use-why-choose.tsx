@@ -124,20 +124,23 @@ export function WhyChooseProvider({ children }: { children: ReactNode }) {
 
     // Set up real-time subscription
     const channel = supabase
-      .channel('why_choose_section_changes')
+      .channel("why_choose_section_changes")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'why_choose_section'
+          event: "*",
+          schema: "public",
+          table: "why_choose_section",
         },
         (payload) => {
-          console.log('Why choose section updated:', payload);
+          console.log("Why choose section updated:", payload);
           if (payload.new && payload.new.content) {
-            setWhyChooseData({ ...defaultWhyChooseData, ...payload.new.content });
+            setWhyChooseData({
+              ...defaultWhyChooseData,
+              ...payload.new.content,
+            });
           }
-        }
+        },
       )
       .subscribe();
 

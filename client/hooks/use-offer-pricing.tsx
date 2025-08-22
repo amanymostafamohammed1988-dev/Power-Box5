@@ -104,20 +104,23 @@ export function OfferPricingProvider({ children }: { children: ReactNode }) {
 
     // Set up real-time subscription
     const channel = supabase
-      .channel('offer_pricing_changes')
+      .channel("offer_pricing_changes")
       .on(
-        'postgres_changes',
+        "postgres_changes",
         {
-          event: '*',
-          schema: 'public',
-          table: 'offer_pricing'
+          event: "*",
+          schema: "public",
+          table: "offer_pricing",
         },
         (payload) => {
-          console.log('Offer pricing updated:', payload);
+          console.log("Offer pricing updated:", payload);
           if (payload.new && payload.new.content) {
-            setOfferPricingData({ ...defaultOfferPricingData, ...payload.new.content });
+            setOfferPricingData({
+              ...defaultOfferPricingData,
+              ...payload.new.content,
+            });
           }
-        }
+        },
       )
       .subscribe();
 
