@@ -92,6 +92,30 @@ export function TrustProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadTrustData();
+
+    // Set up real-time subscription
+    const channel = supabase
+      .channel('trust_section_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'trust_section'
+        },
+        (payload) => {
+          console.log('Trust section updated:', payload);
+          if (payload.new && payload.new.content) {
+            setTrustData({ ...defaultTrustData, ...payload.new.content });
+          }
+        }
+      )
+      .subscribe();
+
+    // Cleanup subscription on unmount
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   return (
