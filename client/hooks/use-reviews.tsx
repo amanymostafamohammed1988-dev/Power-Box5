@@ -100,6 +100,30 @@ export function ReviewsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadReviewsData();
+
+    // Set up real-time subscription
+    const channel = supabase
+      .channel('customer_reviews_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'customer_reviews'
+        },
+        (payload) => {
+          console.log('Customer reviews updated:', payload);
+          if (payload.new && payload.new.content) {
+            setReviewsData({ ...defaultReviewsData, ...payload.new.content });
+          }
+        }
+      )
+      .subscribe();
+
+    // Cleanup subscription on unmount
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   return (

@@ -181,6 +181,49 @@ export function PopupProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadPopupData();
+
+    // Set up real-time subscriptions for both popup tables
+    const productChannel = supabase
+      .channel('product_popup_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'product_popup'
+        },
+        (payload) => {
+          console.log('Product popup updated:', payload);
+          if (payload.new && payload.new.content) {
+            setProductPopupData({ ...defaultProductPopupData, ...payload.new.content });
+          }
+        }
+      )
+      .subscribe();
+
+    const exitIntentChannel = supabase
+      .channel('exit_intent_popup_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'exit_intent_popup'
+        },
+        (payload) => {
+          console.log('Exit intent popup updated:', payload);
+          if (payload.new && payload.new.content) {
+            setExitIntentPopupData({ ...defaultExitIntentPopupData, ...payload.new.content });
+          }
+        }
+      )
+      .subscribe();
+
+    // Cleanup subscriptions on unmount
+    return () => {
+      supabase.removeChannel(productChannel);
+      supabase.removeChannel(exitIntentChannel);
+    };
   }, []);
 
   return (
