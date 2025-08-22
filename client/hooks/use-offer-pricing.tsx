@@ -101,6 +101,33 @@ export function OfferPricingProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadOfferPricingData();
+
+    // Set up real-time subscription
+    const channel = supabase
+      .channel("offer_pricing_changes")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "offer_pricing",
+        },
+        (payload) => {
+          console.log("Offer pricing updated:", payload);
+          if (payload.new && payload.new.content) {
+            setOfferPricingData({
+              ...defaultOfferPricingData,
+              ...payload.new.content,
+            });
+          }
+        },
+      )
+      .subscribe();
+
+    // Cleanup subscription on unmount
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   return (

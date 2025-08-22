@@ -121,6 +121,33 @@ export function WhyChooseProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadWhyChooseData();
+
+    // Set up real-time subscription
+    const channel = supabase
+      .channel("why_choose_section_changes")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "why_choose_section",
+        },
+        (payload) => {
+          console.log("Why choose section updated:", payload);
+          if (payload.new && payload.new.content) {
+            setWhyChooseData({
+              ...defaultWhyChooseData,
+              ...payload.new.content,
+            });
+          }
+        },
+      )
+      .subscribe();
+
+    // Cleanup subscription on unmount
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   return (

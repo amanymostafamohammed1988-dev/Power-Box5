@@ -95,6 +95,30 @@ export function FooterProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadFooterData();
+
+    // Set up real-time subscription
+    const channel = supabase
+      .channel("footer_changes")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "footer",
+        },
+        (payload) => {
+          console.log("Footer updated:", payload);
+          if (payload.new && payload.new.content) {
+            setFooterData({ ...defaultFooterData, ...payload.new.content });
+          }
+        },
+      )
+      .subscribe();
+
+    // Cleanup subscription on unmount
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   return (
